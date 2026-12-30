@@ -34,3 +34,44 @@ test('invalid IDs never resolve other content',async()=>{
  assert.equal((await a.extractChapters('wrong')).length,0);
  assert.equal((await a.extractImages('wrong')).length,0);
 });
+
+import { mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+const hash=b=>createHash('sha256').update(b).digest('hex');
+async function copyFixture(fn){
+ const dir=await mkdtemp(join(tmpdir(),'books-validator-'));
+ try{await cp(root,dir,{recursive:true});await fn(dir);}
+ finally{await rm(dir,{recursive:true,force:true});}
+}
+test('candidate scripts are compiled but not executed, and bridge warning is emitted',()=>copyFixture(async dir=>{
+ const idx=JSON.parse(await readFile(join(dir,'index.json')));
+ const d=idx.modules[0].manifest;
+ const m=JSON.parse(await readFile(join(dir,d.path)));
+ const source='throw new Error("never execute a candidate"); globalThis.SynthetiqModule={searchResults:()=>fetch("https://example.invalid")};';
+ await writeFile(join(dir,m.entry.path),source);
+ m.entry.sha256=hash(source);
+ const manifest=JSON.stringify(m);
+ await writeFile(join(dir,d.path),manifest);
+ d.sha256=hash(manifest);
+ await writeFile(join(dir,'index.json'),JSON.stringify(idx));
+ const v=await validate(dir);
+ assert.ok(v.warnings.some(w=>w.code==='UNDOCUMENTED_FETCH'));
+}));
+test('reject modified asset hashes',()=>copyFixture(async dir=>{
+ await writeFile(join(dir,'modules/reader-diagnostic/index.js'),'// changed');
+ await assert.rejects(validate(dir),/hash mismatch/i);
+}));
+test('reject duplicate module identities',()=>copyFixture(async dir=>{
+ const idx=JSON.parse(await readFile(join(dir,'index.json')));
+ idx.modules.push(idx.modules[0]);
+ await writeFile(join(dir,'index.json'),JSON.stringify(idx));
+ await assert.rejects(validate(dir),/Duplicate identity/);
+}));
+test('reject traversal paths',()=>copyFixture(async dir=>{
+ const idx=JSON.parse(await readFile(join(dir,'index.json')));
+ idx.modules[0].manifest.path='../manifest.json';
+ await writeFile(join(dir,'index.json'),JSON.stringify(idx));
+ await assert.rejects(validate(dir),/Unsafe asset path/);
+}));

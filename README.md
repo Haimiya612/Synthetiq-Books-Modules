@@ -14,3 +14,11 @@ New authorized sources use the loose-file Books contract (manifest, JavaScript e
 Run `node --test tests/catalogue.test.mjs` to validate the catalogue and diagnostic offline. No CI or paid build is required.
 
 Reference: [official repository format](https://github.com/Synthetiq-HQ/synthetiq-manga-sources/blob/main/docs/FORMAT.md).
+
+## Candidate preflight
+
+Unzip a candidate privately and run `node scripts/validate.mjs /path/to/its/repository`.
+Exit 0 means the structural checks passed; exit 1 indicates an error; exit 2
+indicates a review warning. Candidate scripts are compiled for syntax, never
+executed by the validator. Network behavior, provider authorization and actual
+device reading require separate verification.
