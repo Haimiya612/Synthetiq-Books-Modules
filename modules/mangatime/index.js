@@ -8,7 +8,9 @@
   const MAX_RESPONSE_BYTES = 8_000_000;
   const CACHE_TTL_MS = 30_000;
   const SEARCH_PAGE_SIZE = 24;
+  const BROWSE_PAGE_SIZE = 48;
   const MAX_SEARCH_PAGES = 60;
+  const MAX_BROWSE_PAGES = 1_000;
   const MAX_CHAPTER_PAGES = 100;
   const responseCache = new Map();
   const responsePending = new Map();
@@ -469,8 +471,34 @@
     return requestJSON(trpcURL("homepage.getHomepage", {}));
   }
 
+  async function allMangasPage(page = 1) {
+    const number = Number.isFinite(Number(page))
+      ? Math.min(MAX_BROWSE_PAGES, Math.max(1, Math.floor(Number(page)))) : 1;
+    const payload = await requestJSON(trpcURL("search.searchSeries", {
+      filters: {
+        genres: [],
+        type: SUPPORTED_TYPES,
+        sortBy: "popularity-desc",
+        rating: {},
+        yearRange: {},
+        chapterCount: {},
+      },
+      limit: BROWSE_PAGE_SIZE,
+      page: number,
+      sortBy: "popularity",
+      sortOrder: "desc",
+    }));
+    return {
+      items: mapSeriesList(payload?.results),
+      hasMore: Boolean(payload?.hasMore),
+      total: Number(payload?.totalCount || 0),
+      page: Number(payload?.currentPage || number),
+      totalPages: Number(payload?.totalPages || 0),
+    };
+  }
+
   async function discoveryHome() {
-    const data = await homepageData();
+    const [data, allMangas] = await Promise.all([homepageData(), allMangasPage(1)]);
     const sections = [];
     const hero = mapSeries(data?.hero?.featured?.series);
     if (hero) sections.push({ id: "featured", title: "مختارة", items: [hero] });
@@ -483,6 +511,9 @@
         items,
       });
     }
+    if (allMangas.items.length) {
+      sections.push({ id: "all-mangas", title: "All Mangas", items: allMangas.items });
+    }
     return { sections };
   }
 
@@ -491,6 +522,7 @@
     const requested = String(feedID || "").trim().toLowerCase();
     const key = aliases[requested] || requested;
     if (!["popular", "trending", "staff_picks", "recent"].includes(key)) {
+      if (key === "all-mangas") return allMangasPage(page);
       throw new Error("Unknown MangaTime discovery feed.");
     }
     const pageNumber = Number.isFinite(Number(page)) ? Math.max(1, Math.floor(Number(page))) : 1;
