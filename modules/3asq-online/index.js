@@ -522,8 +522,9 @@
                 .map((raw) => safePageImage(raw, chapterHref)).filter(Boolean);
         }
         if (!images.length) throw new Error("3asq did not return any manga panels for this chapter.");
-        const referer = chapterHref;
-        return images.map((url) => ({ url, headers: { Referer: referer } }));
+        // 3asq serves these public image URLs without a Referer. Bare URLs let
+        // Books use its native image loader and cache instead of a custom-header path.
+        return images;
     }
 
     function pageNumber(value) {

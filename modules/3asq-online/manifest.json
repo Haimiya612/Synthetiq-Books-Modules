@@ -2,7 +2,7 @@
   "id": "3asq-online-v1",
   "familyID": "3asq-online",
   "name": "3asq.online Arabic Manga",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "language": "ar",
   "contentType": "pageImages",
   "contentRating": "unknown",
@@ -23,7 +23,7 @@
   "universalLink": "https://3asq.online/",
   "entry": {
     "path": "modules/3asq-online/index.js",
-    "sha256": "3e73a5aa58c0237b31bf1fe0b428bb17099ba7ec6c8da34ee4e0b2a3a78058d8"
+    "sha256": "6fc5e0aaf420e0416a52de06c847c6af118a81fed40b60c7464adb901d9ac863"
   },
   "icon": {
     "path": "modules/3asq-online/icon.png",
@@ -34,7 +34,7 @@
   ],
   "limits": {
     "timeoutMilliseconds": 25000,
-    "maxConcurrentRequests": 2,
+    "maxConcurrentRequests": 4,
     "maxResponseBytes": 6000000,
     "maxScriptBytes": 65536,
     "cacheTTLSeconds": 60

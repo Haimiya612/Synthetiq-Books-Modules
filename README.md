@@ -9,7 +9,7 @@ https://raw.githubusercontent.com/Haimiya612/Synthetiq-Books-Modules/main/index.
 
 The first entry is a **Books Reader Diagnostic** with two original synthetic pages. It exists solely to verify repository import, search, details, chapter selection and image display. It contains no third-party titles or media. Native iOS acceptance remains pending.
 
-The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for search, title details, and hosted page-image URLs. It retrieves the complete chapter list through 3asq’s paginated Madara AJAX endpoint and falls back to the Books page bridge only when needed. It attaches the chapter page as the image request referrer. Its content classification remains `unknown` because the provider catalogue can vary.
+The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for search, title details, and hosted page-image URLs. It retrieves the complete chapter list through 3asq’s paginated Madara AJAX endpoint and falls back to the Books page bridge only when needed. It returns public panel URLs directly so Books can use native image loading and caching. Its content classification remains `unknown` because the provider catalogue can vary.
 
 The **Kawaii Manga Arabic** beta module uses the provider's catalog API for search, discovery, title details and chapters. It opens the provider's reader through the Books page bridge, waits for the chapter image elements, and includes the reader-page referrer with every signed image request.
 
