@@ -115,12 +115,13 @@ test('details and chapters preserve provider metadata and stable chapter IDs', a
   assert.equal(chapters.length, 2);
   assert.equal(chapters[0].number, 1);
   assert.equal(chapters[0].url, `${site}/reader/housekeeping/1`);
-  assert.match(chapters[0].id, /^kawaii-manga:housekeeping:mxn654wz0hh34q:1:2$/);
+  assert.equal(chapters[0].id, `${site}/reader/housekeeping/1`);
 });
 
 test('chapter images come through pagev2, are validated and sorted', async () => {
   const { api, pageTasks } = load();
-  const images = await api.extractImages('kawaii-manga:housekeeping:mxn654wz0hh34q:1:2');
+  const chapters = await api.extractChapters('housekeeping');
+  const images = await api.extractImages(chapters[0].id);
   assert.deepEqual(Array.from(images), [
     `${cdn}/manga/housekeeping/chapters/1/001.webp?expires=fixture`,
     `${cdn}/manga/housekeeping/chapters/1/002.webp?expires=fixture`,
@@ -130,6 +131,9 @@ test('chapter images come through pagev2, are validated and sorted', async () =>
   assert.equal(pageTasks[0].waitForResponseURLIncludes, 'https://manga-api.kawaii-anime.com/api/manga/own?action=pages');
   assert.match(pageTasks[0].returnScript, /captureReaderImages/);
   assert.equal(pageTasks[0].captureResponseBodies, false);
+  // IDs from beta.1 remain readable during the transition.
+  assert.equal((await api.extractImages('kawaii-manga:housekeeping:mxn654wz0hh34q:1:2')).length, 2);
+  assert.equal(pageTasks.length, 1);
 });
 
 test('invalid chapter and title identifiers never trigger page navigation', async () => {

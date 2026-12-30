@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:07:04Z",
+  "generatedAt": "2026-12-30T13:15:13Z",
   "repository": {
     "id": "haimiya612.books",
     "name": "Synthetiq Books Modules",
@@ -51,7 +51,7 @@
       "id": "kawaii-manga-org-v1",
       "familyID": "kawaii-manga-org",
       "name": "Kawaii Manga Arabic",
-      "version": "1.0.0-beta.1",
+      "version": "1.0.0-beta.2",
       "language": "ar",
       "contentType": "pageImages",
       "contentRating": "unknown",
@@ -59,7 +59,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/kawaii-manga/manifest.json",
-        "sha256": "b8c02ab01b1faa986b74b88827ecdb36bf9391137a8a9f761c6ce42ab4a715b7"
+        "sha256": "6be7034da3a36c330c33acd91abdce747ce88034b3a8c54d368c3d812abb73e1"
       },
       "icon": {
         "path": "modules/kawaii-manga/icon.png",

@@ -313,7 +313,8 @@
       seen.add(chapterID);
       const url = readerURL(slug, number.text);
       const chapter = {
-        id: chapterID,
+        // Books integrations use the source's stable reader URL as chapter identity.
+        id: url,
         title: String(raw.title || `الفصل ${number.text}`).trim(),
         number: number.number,
         url,
