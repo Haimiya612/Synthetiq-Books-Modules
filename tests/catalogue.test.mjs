@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { validate } from '../scripts/validate.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,1);});
+test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,2);});
 const ctx=vm.createContext({});
 new vm.Script(await readFile(new URL('../modules/reader-diagnostic/index.js',import.meta.url),'utf8')).runInContext(ctx);
 const a=ctx.SynthetiqModule;
@@ -75,3 +75,61 @@ test('reject traversal paths',()=>copyFixture(async dir=>{
  await writeFile(join(dir,'index.json'),JSON.stringify(idx));
  await assert.rejects(validate(dir),/Unsafe asset path/);
 }));
+
+const searchHTML=`<!doctype html><html><body>
+ <article><a href="https://3asq.online/manga/moon-harbor/"><img data-src="/wp-content/uploads/moon-harbor-cover.jpg" alt="Moon Harbor"></a>
+ <h3><a href="https://3asq.online/manga/moon-harbor/">Moon Harbor</a></h3></article>
+ <a rel="next" href="https://3asq.online/?post_type=wp-manga&amp;s=Moon+Harbor&amp;paged=2">Next</a>
+</body></html>`;
+const detailsHTML=`<html><head><meta name="description" content="Synthetic test fixture">
+ <meta property="og:image" content="https://3asq.online/wp-content/uploads/moon-harbor-cover.jpg"></head>
+ <body><h1>Moon Harbor</h1><select>
+ <option value="/manga/moon-harbor/2/">2 - The Beacon</option>
+ <option value="/manga/moon-harbor/1/">1 - The Arrival</option>
+ </select></body></html>`;
+const chapterHTML=`<html><body><h1>Moon Harbor - 2</h1><div class="reading-content">
+ <img data-src="https://3asq.online/wp-content/uploads/WP-manga/data/test/chapter/page_001.jpg">
+ <img src="https://3asq.online/wp-content/uploads/WP-manga/data/test/chapter/page_002.jpg">
+ <img src="https://cdn.invalid/page_003.jpg">
+</div></body></html>`;
+const bridgeCalls=[];
+const fetchv2=async(url,headers,method,body,options)=>{
+ const parsed=new URL(String(url));bridgeCalls.push({parsed,headers,method,body,options});
+ let html;
+ if(parsed.pathname==='/'&&parsed.searchParams.get('post_type')==='wp-manga')html=searchHTML;
+ else if(parsed.pathname==='/manga/moon-harbor/')html=detailsHTML;
+ else if(parsed.pathname==='/manga/moon-harbor/2/')html=chapterHTML;
+ else throw new Error('Unexpected mocked request: '+parsed.href);
+ return {ok:true,status:200,finalUrl:parsed.href,text:async()=>html};
+};
+const mangaContext=vm.createContext({URL,URLSearchParams,fetchv2});
+new vm.Script(await readFile(new URL('../modules/3asq-online/index.js',import.meta.url),'utf8')).runInContext(mangaContext);
+const manga=mangaContext.SynthetiqModule;
+test('3asq search, discovery, details, chapters and page image URLs',async()=>{
+ const results=await manga.searchResults('Moon Harbor',1);
+ assert.equal(results.items.length,1);
+ assert.equal(results.items[0].id,'moon-harbor');
+ assert.equal(results.items[0].title,'Moon Harbor');
+ assert.equal(results.items[0].cover,'https://3asq.online/wp-content/uploads/moon-harbor-cover.jpg');
+ assert.equal(results.hasMore,true);
+ assert.equal(bridgeCalls[0].parsed.searchParams.get('s'),'Moon Harbor');
+ assert.equal(bridgeCalls[0].method,'GET');
+ assert.equal(bridgeCalls[0].options.maxBytesHint,6000000);
+ await manga.searchResults('__feed:latest',1);
+ assert.equal(bridgeCalls.at(-1).parsed.searchParams.get('m_orderby'),'latest');
+ await manga.searchResults('__feed:popular',1);
+ assert.equal(bridgeCalls.at(-1).parsed.searchParams.get('m_orderby'),'views');
+ assert.equal((await manga.discoveryHome()).sections.length,2);
+ assert.equal((await manga.discoveryFeed('popular',1)).items.length,1);
+ const detail=await manga.extractDetails('moon-harbor');
+ assert.equal(detail.title,'Moon Harbor');
+ assert.match(detail.description,/Synthetic test fixture/);
+ const chapters=await manga.extractChapters('moon-harbor');
+ assert.equal(chapters.length,2);
+ assert.equal(chapters[0].number,2);
+ const images=await manga.extractImages(chapters[0].id);
+ assert.equal(images.length,2);
+ assert.ok(images.every(url=>new URL(url).hostname==='3asq.online'));
+ assert.match(images[0],/page_001\.jpg$/);
+ await assert.rejects(manga.extractImages('https://outside.invalid/manga/moon-harbor/2/'),/Unknown chapter identifier/);
+});

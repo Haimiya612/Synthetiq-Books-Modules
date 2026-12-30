@@ -1,0 +1,46 @@
+{
+  "id": "3asq-online-v1",
+  "familyID": "3asq-online",
+  "name": "3asq.online Arabic Manga",
+  "version": "1.0.0-beta.1",
+  "language": "ar",
+  "contentType": "pageImages",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "legacyIDs": [],
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "discovery"
+  ],
+  "baseURL": "https://3asq.online",
+  "universalLink": "https://3asq.online/",
+  "entry": {
+    "path": "modules/3asq-online/index.js",
+    "sha256": "c978f1ace80a83466316254f9e6432f7f47e4be75a6b5e04101bbb0d0f266ae9"
+  },
+  "icon": {
+    "path": "modules/3asq-online/icon.png",
+    "sha256": "b9ae79127cec7d5d6a39d0c4102b3d73c9789ae70ad8d964f59274fde26505c1"
+  },
+  "allowedHosts": [
+    "3asq.online"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 15000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 6000000,
+    "maxScriptBytes": 65536,
+    "cacheTTLSeconds": 60
+  },
+  "attribution": {
+    "author": "Haimiya612",
+    "website": "https://3asq.online/",
+    "authorizationURL": "https://3asq.online/"
+  }
+}

@@ -9,9 +9,11 @@ https://raw.githubusercontent.com/Haimiya612/Synthetiq-Books-Modules/main/index.
 
 The first entry is a **Books Reader Diagnostic** with two original synthetic pages. It exists solely to verify repository import, search, details, chapter selection and image display. It contains no third-party titles or media. Native iOS acceptance remains pending.
 
+The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for search, title details, chapter selection and hosted page-image URLs. Its content classification remains `unknown` because the provider catalogue can vary.
+
 New authorized sources use the loose-file Books contract (manifest, JavaScript entry, PNG icon and matching SHA-256 descriptors). No module ZIPs or credentials belong in the catalogue. Review source permissions before listing third-party integrations.
 
-Run `node --test tests/catalogue.test.mjs` to validate the catalogue and diagnostic offline. No CI or paid build is required.
+Run `node --test tests/catalogue.test.mjs` to validate the catalogue, diagnostic module and mocked 3asq provider flow offline. No CI or paid build is required.
 
 Reference: [official repository format](https://github.com/Synthetiq-HQ/synthetiq-manga-sources/blob/main/docs/FORMAT.md).
 
