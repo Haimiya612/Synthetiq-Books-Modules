@@ -355,12 +355,15 @@
     return route?.number ? route : null;
   }
 
-  function safePanelURL(raw, slug, number) {
+  function safePanelURL(raw, slug, number, chapterID) {
     const url = safeSiteURL(raw);
-    if (!url || !/^\/uploads\/chapter\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:0|[1-9]\d{0,5})(?:\.\d{1,4})?\//i.test(url.pathname)) return "";
-    const route = url.pathname.match(/^\/uploads\/chapter\/([a-z0-9]+(?:-[a-z0-9]+)*)\/((?:0|[1-9]\d{0,5})(?:\.\d{1,4})?)\//i);
-    if (!route || safeSlug(route[1]) !== slug || numberText(route[2]) !== number ||
-        !/\.(?:webp|png|jpe?g)$/i.test(url.pathname)) return "";
+    if (!url || !/\.(?:webp|png|jpe?g)$/i.test(url.pathname)) return "";
+    const slugRoute = url.pathname.match(/^\/uploads\/chapter\/([a-z0-9]+(?:-[a-z0-9]+)*)\/((?:0|[1-9]\d{0,5})(?:\.\d{1,4})?)\/[^/]+$/i);
+    const legacyRoute = url.pathname.match(/^\/uploads\/chapters\/([a-f0-9]{24})\/[^/]+$/i);
+    const matchesSlugRoute = slugRoute && safeSlug(slugRoute[1]) === slug && numberText(slugRoute[2]) === number;
+    const matchesLegacyRoute = legacyRoute && /^[a-f0-9]{24}$/i.test(String(chapterID || "")) &&
+      legacyRoute[1].toLowerCase() === String(chapterID).toLowerCase();
+    if (!matchesSlugRoute && !matchesLegacyRoute) return "";
     url.searchParams.set("w", "1080");
     url.searchParams.set("format", "webp");
     url.searchParams.set("q", "75");
@@ -382,6 +385,7 @@
       if (safeSlug(result.seriesSlug) !== reference.slug || numberText(result.number) !== reference.number) {
         throw new Error("MangaTime returned panels for a different chapter.");
       }
+      const chapterID = String(result.id || "");
       if (result.isBlocked === true) throw new Error("This MangaTime chapter is unavailable.");
       if (result.isPremium === true && result.isUnlocked !== true) {
         throw new Error("This MangaTime chapter requires provider access.");
@@ -390,7 +394,7 @@
       const images = [];
       const seen = new Set();
       for (const raw of rows) {
-        const url = safePanelURL(raw, reference.slug, reference.number);
+        const url = safePanelURL(raw, reference.slug, reference.number, chapterID);
         if (!url || seen.has(url)) continue;
         seen.add(url);
         images.push(url);

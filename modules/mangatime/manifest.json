@@ -2,7 +2,7 @@
   "id": "mangatime-v1",
   "familyID": "mangatime",
   "name": "MangaTime Arabic Manga",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "language": "ar",
   "contentType": "pageImages",
   "contentRating": "unknown",
@@ -22,7 +22,7 @@
   "universalLink": "https://mangatime.org/",
   "entry": {
     "path": "modules/mangatime/index.js",
-    "sha256": "361fcd64fb82b6bd4871d30f242a823c0b383ddff112f2905edef8ff4cb0cf94"
+    "sha256": "8a956268895219bbf6723bf545fed532b39d54923a1468f18aa43d6489056fb6"
   },
   "icon": {
     "path": "modules/mangatime/icon.png",

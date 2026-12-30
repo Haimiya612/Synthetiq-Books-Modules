@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T15:30:16Z",
+  "generatedAt": "2026-12-30T15:44:05Z",
   "repository": {
     "id": "haimiya612.books",
     "name": "Synthetiq Books Modules",
@@ -89,7 +89,7 @@
       "id": "mangatime-v1",
       "familyID": "mangatime",
       "name": "MangaTime Arabic Manga",
-      "version": "1.0.0-beta.1",
+      "version": "1.0.0-beta.2",
       "language": "ar",
       "contentType": "pageImages",
       "contentRating": "unknown",
@@ -97,7 +97,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/mangatime/manifest.json",
-        "sha256": "9ff256d71392c533af130ec0b618467430982225310602dbf15fc820e2407982"
+        "sha256": "480eef3c36c804ad3f1208d7fa908be8920862693abf10c563c4543eb35ab95f"
       },
       "icon": {
         "path": "modules/mangatime/icon.png",

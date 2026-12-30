@@ -15,7 +15,7 @@ The **Kawaii Manga Arabic** beta module uses the provider's catalog API for sear
 
 The **MeshManga Arabic** beta module connects to MeshManga's Swat Manga catalogue API for search, discovery, title details and paginated chapters. It resolves page images from each chapter's public API record.
 
-The **MangaTime Arabic Manga** beta module uses MangaTime's public tRPC catalogue for visual-title search, homepage discovery, details and the complete chapter list. Its reader endpoint returns the ordered panels directly; the module validates each panel and requests MangaTime's 1080-pixel WebP variant for faster native loading. Locked premium chapters are excluded.
+The **MangaTime Arabic Manga** beta module uses MangaTime's public tRPC catalogue for visual-title search, homepage discovery, details and the complete chapter list. Its reader endpoint returns the ordered panels directly; the module validates both current and legacy chapter asset routes and requests MangaTime's 1080-pixel WebP variant for faster native loading. Locked premium chapters are excluded.
 
 New authorized sources use the loose-file Books contract (manifest, JavaScript entry, PNG icon and matching SHA-256 descriptors). No module ZIPs or credentials belong in the catalogue. Review source permissions before listing third-party integrations.
 
