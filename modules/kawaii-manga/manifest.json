@@ -23,7 +23,7 @@
   "universalLink": "https://kawaiimanga.org/",
   "entry": {
     "path": "modules/kawaii-manga/index.js",
-    "sha256": "95895a084f6432f612ccc1705054a8affd460661734213d5cd6b6a12995ce2e9"
+    "sha256": "d9e09e7c9d1010e95ec13c5612f3523f0e370198956aaa9765347d55b60edbfd"
   },
   "icon": {
     "path": "modules/kawaii-manga/icon.png",

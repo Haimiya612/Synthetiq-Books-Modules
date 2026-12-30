@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:47:03Z",
+  "generatedAt": "2026-12-30T13:50:18Z",
   "repository": {
     "id": "haimiya612.books",
     "name": "Synthetiq Books Modules",
@@ -59,7 +59,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/kawaii-manga/manifest.json",
-        "sha256": "4fd6800c81fd0f5221374da04e67d726c10049e455c32112602840fa079f6657"
+        "sha256": "1688a9cbcd980d81bd516ca9d445789fcae7518040c2d2990f04438076af44aa"
       },
       "icon": {
         "path": "modules/kawaii-manga/icon.png",
