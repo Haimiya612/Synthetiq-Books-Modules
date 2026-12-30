@@ -123,8 +123,14 @@ test('chapter images come through pagev2, are validated and sorted', async () =>
   const chapters = await api.extractChapters('housekeeping');
   const images = await api.extractImages(chapters[0].id);
   assert.deepEqual(Array.from(images), [
-    `${cdn}/manga/housekeeping/chapters/1/001.webp?expires=fixture`,
-    `${cdn}/manga/housekeeping/chapters/1/002.webp?expires=fixture`,
+    {
+      url: `${cdn}/manga/housekeeping/chapters/1/001.webp?expires=fixture`,
+      headers: { Referer: `${site}/reader/housekeeping/1` },
+    },
+    {
+      url: `${cdn}/manga/housekeeping/chapters/1/002.webp?expires=fixture`,
+      headers: { Referer: `${site}/reader/housekeeping/1` },
+    },
   ]);
   assert.equal(pageTasks.length, 1);
   assert.equal(pageTasks[0].url, `${site}/reader/housekeeping/1`);

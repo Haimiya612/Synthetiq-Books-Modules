@@ -11,7 +11,7 @@ The first entry is a **Books Reader Diagnostic** with two original synthetic pag
 
 The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for search, title details, chapter selection and hosted page-image URLs. Its content classification remains `unknown` because the provider catalogue can vary.
 
-The **Kawaii Manga Arabic** beta module uses the provider's catalog API for search, discovery, title details and chapters. It opens the provider's reader through the Books page bridge to retrieve the current chapter image URLs, which are signed and refreshed by the site.
+The **Kawaii Manga Arabic** beta module uses the provider's catalog API for search, discovery, title details and chapters. It opens the provider's reader through the Books page bridge to retrieve signed chapter image URLs and includes the reader-page referrer with each image request.
 
 New authorized sources use the loose-file Books contract (manifest, JavaScript entry, PNG icon and matching SHA-256 descriptors). No module ZIPs or credentials belong in the catalogue. Review source permissions before listing third-party integrations.
 

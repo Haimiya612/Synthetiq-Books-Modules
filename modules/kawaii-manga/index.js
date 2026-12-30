@@ -399,7 +399,11 @@
       images.push({ number: Number(match[1]), url: url.href });
     }
     images.sort((a, b) => a.number - b.number);
-    return images.map((image) => image.url);
+    const referer = `${SITE_ORIGIN}/reader/${slug}/${encodeURIComponent(number)}`;
+    return images.map((image) => ({
+      url: image.url,
+      headers: { Referer: referer },
+    }));
   }
 
   async function pageSnapshot(ref, settleMilliseconds) {
