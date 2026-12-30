@@ -1,0 +1,46 @@
+{
+  "id": "haimiya-reader-diagnostic",
+  "familyID": "haimiya-reader-diagnostic",
+  "name": "Books Reader Diagnostic",
+  "version": "1.0.0-beta.1",
+  "language": "en",
+  "contentType": "pageImages",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "legacyIDs": [],
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "discovery"
+  ],
+  "baseURL": "https://raw.githubusercontent.com/Haimiya612/Synthetiq-Books-Modules/main/",
+  "universalLink": "https://github.com/Haimiya612/Synthetiq-Books-Modules",
+  "entry": {
+    "path": "modules/reader-diagnostic/index.js",
+    "sha256": "94826349c2e04e4c878abdae489ac58c8cbd2938981c15287da4f6fdf0df410d"
+  },
+  "icon": {
+    "path": "modules/reader-diagnostic/icon.png",
+    "sha256": "2c9d06ae727b7260fa30eaae99c3e89a5044fd11e8f7679d3113cc4c5c7d4705"
+  },
+  "allowedHosts": [
+    "raw.githubusercontent.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 10000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 1048576,
+    "maxScriptBytes": 65536,
+    "cacheTTLSeconds": 300
+  },
+  "attribution": {
+    "author": "Haimiya612",
+    "website": "https://github.com/Haimiya612/Synthetiq-Books-Modules",
+    "authorizationURL": "https://github.com/Haimiya612/Synthetiq-Books-Modules"
+  }
+}

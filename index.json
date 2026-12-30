@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-30T11:33:57Z",
+  "repository": {
+    "id": "haimiya612.books",
+    "name": "Synthetiq Books Modules",
+    "owner": "Haimiya612",
+    "homepage": "https://github.com/Haimiya612/Synthetiq-Books-Modules",
+    "universalLink": "https://github.com/Haimiya612/Synthetiq-Books-Modules"
+  },
+  "modules": [
+    {
+      "id": "haimiya-reader-diagnostic",
+      "familyID": "haimiya-reader-diagnostic",
+      "name": "Books Reader Diagnostic",
+      "version": "1.0.0-beta.1",
+      "language": "en",
+      "contentType": "pageImages",
+      "contentRating": "unknown",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/reader-diagnostic/manifest.json",
+        "sha256": "8a5db3ebb1c9eab403a67e7f4bb7f59692e85872241089b3b63ba687dfb3e8aa"
+      },
+      "icon": {
+        "path": "modules/reader-diagnostic/icon.png",
+        "sha256": "2c9d06ae727b7260fa30eaae99c3e89a5044fd11e8f7679d3113cc4c5c7d4705"
+      }
+    }
+  ]
+}
