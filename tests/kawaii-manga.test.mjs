@@ -134,7 +134,7 @@ test('chapter images come through pagev2, are validated and sorted', async () =>
   ]);
   assert.equal(pageTasks.length, 1);
   assert.equal(pageTasks[0].url, `${site}/reader/housekeeping/1`);
-  assert.equal(pageTasks[0].waitForResponseURLIncludes, 'https://manga-api.kawaii-anime.com/api/manga/own?action=pages');
+  assert.equal(pageTasks[0].waitForResponseURLIncludes, undefined);
   assert.match(pageTasks[0].returnScript, /captureReaderImages/);
   assert.equal(pageTasks[0].captureResponseBodies, false);
   // IDs from beta.1 remain readable during the transition.

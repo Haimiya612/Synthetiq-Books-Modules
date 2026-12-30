@@ -422,7 +422,6 @@
       maxEntries: 4,
       maxResponseCharacters: MAX_RESPONSE_BYTES,
       waitForSelector: `img[src*='${imagePath}']`,
-      waitForResponseURLIncludes: `${API_BASE}/own?action=pages`,
       returnScript: `(${captureReaderImages.toString()})(${JSON.stringify(ref.slug)},${JSON.stringify(ref.number)})`,
     });
     let data = snapshot?.evaluatedData;
@@ -449,8 +448,8 @@
     if (saved && Date.now() - saved.at < PAGE_CACHE_TTL_MS) return saved.images;
     if (pagePending.has(key)) return pagePending.get(key);
     const work = (async () => {
-      let images = await pageSnapshot(ref, 900);
-      if (ref.pageCount && images.length !== ref.pageCount) images = await pageSnapshot(ref, 1_800);
+      let images = await pageSnapshot(ref, 150);
+      if (ref.pageCount && images.length !== ref.pageCount) images = await pageSnapshot(ref, 600);
       if (!images.length) throw new Error("Kawaii Manga returned no chapter images.");
       if (ref.pageCount && images.length !== ref.pageCount) {
         throw new Error(`Kawaii Manga loaded ${images.length} of ${ref.pageCount} chapter pages. Retry this chapter later.`);
