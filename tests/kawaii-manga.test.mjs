@@ -85,7 +85,7 @@ function load() {
 
 test('Kawaii module assets and manifest pass repository validation', async () => {
   const result = await validate(root);
-  assert.equal(result.modules.length, 3);
+  assert.equal(result.modules.length, 4);
   assert.ok(result.modules.some((entry) => entry.id === 'kawaii-manga-org-v1'));
 });
 

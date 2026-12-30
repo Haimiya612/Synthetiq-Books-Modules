@@ -13,6 +13,8 @@ The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for 
 
 The **Kawaii Manga Arabic** beta module uses the provider's catalog API for search, discovery, title details and chapters. It opens the provider's reader through the Books page bridge, waits for the chapter image elements, and includes the reader-page referrer with every signed image request.
 
+The **MeshManga Arabic** beta module connects to MeshManga's Swat Manga catalogue API for search, discovery, title details and paginated chapters. It resolves page images from each chapter's public API record.
+
 New authorized sources use the loose-file Books contract (manifest, JavaScript entry, PNG icon and matching SHA-256 descriptors). No module ZIPs or credentials belong in the catalogue. Review source permissions before listing third-party integrations.
 
 Run `node --test tests/*.test.mjs` to validate the catalogue, diagnostic module and mocked provider flows offline. No CI or paid build is required.

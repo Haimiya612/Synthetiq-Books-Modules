@@ -1,0 +1,47 @@
+{
+  "id": "meshmanga-v1",
+  "familyID": "meshmanga",
+  "name": "MeshManga Arabic",
+  "version": "1.0.0-beta.1",
+  "language": "ar",
+  "contentType": "pageImages",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "legacyIDs": [],
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "discovery"
+  ],
+  "baseURL": "https://meshmanga.com",
+  "universalLink": "https://meshmanga.com/",
+  "entry": {
+    "path": "modules/meshmanga/index.js",
+    "sha256": "fb132b5e38d9a650b54704f79d0b8b7739b426bfac9204c14db9cf5be6dae25e"
+  },
+  "icon": {
+    "path": "modules/meshmanga/icon.png",
+    "sha256": "2ba73ed0adb671f8498c1dbca625756db2a60a63db16845590a1510e7cd97281"
+  },
+  "allowedHosts": [
+    "meshmanga.com",
+    "appswat.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 25000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8000000,
+    "maxScriptBytes": 131072,
+    "cacheTTLSeconds": 15
+  },
+  "attribution": {
+    "author": "Haimiya612",
+    "website": "https://meshmanga.com/",
+    "authorizationURL": "https://meshmanga.com/"
+  }
+}

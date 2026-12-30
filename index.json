@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T13:50:18Z",
+  "generatedAt": "2026-12-30T14:07:26Z",
   "repository": {
     "id": "haimiya612.books",
     "name": "Synthetiq Books Modules",
@@ -64,6 +64,25 @@
       "icon": {
         "path": "modules/kawaii-manga/icon.png",
         "sha256": "86724d68af3df3bb0317e00dba0e62027f35bd6116cc3b54a3d38f64e35c2d3f"
+      }
+    },
+    {
+      "id": "meshmanga-v1",
+      "familyID": "meshmanga",
+      "name": "MeshManga Arabic",
+      "version": "1.0.0-beta.1",
+      "language": "ar",
+      "contentType": "pageImages",
+      "contentRating": "unknown",
+      "releaseTrack": "beta",
+      "status": "active",
+      "manifest": {
+        "path": "modules/meshmanga/manifest.json",
+        "sha256": "087337b0659216e6847825f050a7e80e55570f8dab7824693a6c33806e2fd7ef"
+      },
+      "icon": {
+        "path": "modules/meshmanga/icon.png",
+        "sha256": "2ba73ed0adb671f8498c1dbca625756db2a60a63db16845590a1510e7cd97281"
       }
     }
   ]
