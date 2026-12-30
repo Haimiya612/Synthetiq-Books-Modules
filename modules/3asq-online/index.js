@@ -243,6 +243,59 @@
         return chapters.sort((a, b) => b.number - a.number);
     }
 
+    function chapterPageCount(html, pageURL) {
+        let maximum = 1;
+        for (const match of String(html || "").matchAll(/<a\b[^>]*>/gi)) {
+            const tag = match[0];
+            const dataPage = Number(attribute(tag, "data-page"));
+            if (Number.isInteger(dataPage) && dataPage > maximum) maximum = dataPage;
+            const rawHref = attribute(tag, "href");
+            if (!rawHref) continue;
+            try {
+                const url = new URL(rawHref, pageURL);
+                if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "3asq.online") continue;
+                const queryPage = Number(url.searchParams.get("t"));
+                if (Number.isInteger(queryPage) && queryPage > maximum) maximum = queryPage;
+            } catch (_) {}
+        }
+        return Math.min(100, Math.max(1, maximum));
+    }
+
+    async function fetchChapterListPage(seriesID, page) {
+        if (typeof globalThis.fetchv2 !== "function") {
+            throw new Error("The Synthetiq request bridge is unavailable");
+        }
+        const seriesHref = seriesURL(seriesID);
+        const pageNumber = Math.min(100, Math.max(1, Math.floor(Number(page) || 1)));
+        const endpoint = `${seriesHref}ajax/chapters/?t=${pageNumber}`;
+        const response = await globalThis.fetchv2(
+            endpoint,
+            {
+                Accept: "text/html,application/xhtml+xml",
+                "X-Requested-With": "XMLHttpRequest",
+                Referer: seriesHref,
+            },
+            "POST",
+            null,
+            { followRedirects: true, maxBytesHint: MAX_RESPONSE_BYTES },
+        );
+        const status = Number(response?.status || 0);
+        if (!response || response.bodyDropped || response.ok === false ||
+            (status && (status < 200 || status >= 300))) {
+            throw new Error(`3asq chapter request failed (${status || response?.error || "network error"})`);
+        }
+        if (response.finalUrl && !safeURL(response.finalUrl)) {
+            throw new Error("3asq redirected outside its allowed host");
+        }
+        if (Number(response.bodyBytes) > MAX_RESPONSE_BYTES) {
+            throw new Error("3asq chapter response exceeded the module size limit");
+        }
+        const body = typeof response.text === "function" ? await response.text() : response.body;
+        if (typeof body !== "string") throw new Error("3asq returned a non-text chapter list");
+        if (body.length > MAX_RESPONSE_BYTES) throw new Error("3asq chapter response exceeded the module size limit");
+        return body;
+    }
+
     function parseChapterImages(html, pageURL) {
         const images = [];
         const seen = new Set();
@@ -393,10 +446,32 @@
         if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.chapters.slice();
         if (CHAPTER_PENDING.has(id)) return (await CHAPTER_PENDING.get(id)).slice();
         const request = (async () => {
-            const html = await fetchPage(href);
-            let chapters = parseChapterCandidates(html, id, href);
-            // Madara exposes only the first/latest controls in some request
-            // paths; the page bridge sees the complete hydrated chapter list.
+            let chapters = [];
+            let ajaxError = null;
+            try {
+                const firstPageHTML = await fetchChapterListPage(id, 1);
+                chapters = parseChapterCandidates(firstPageHTML, id, href);
+                const pageCount = chapterPageCount(firstPageHTML, href);
+                for (let page = 2; page <= pageCount; page += 2) {
+                    const pageNumbers = [page, page + 1].filter((value) => value <= pageCount);
+                    const pageHTML = await Promise.all(pageNumbers.map((value) => fetchChapterListPage(id, value)));
+                    for (const html of pageHTML) chapters.push(...parseChapterCandidates(html, id, href));
+                }
+                const unique = new Map();
+                for (const chapter of chapters) unique.set(chapter.href, chapter);
+                chapters = [...unique.values()].sort((a, b) => b.number - a.number);
+            } catch (error) {
+                ajaxError = error;
+                chapters = [];
+            }
+
+            // Fall back to the public HTML response if the site's chapter API
+            // is unavailable, then try the browser bridge for its hydrated list.
+            if (chapters.length <= 2) {
+                const html = await fetchPage(href);
+                const publicPageChapters = parseChapterCandidates(html, id, href);
+                if (publicPageChapters.length > chapters.length) chapters = publicPageChapters;
+            }
             if (chapters.length <= 2 && typeof globalThis.pagev2 === "function") {
                 try {
                     const data = await pageSnapshot(
@@ -408,9 +483,11 @@
                     const hydrated = chaptersFromSnapshot(data, id);
                     if (hydrated.length > chapters.length) chapters = hydrated;
                 } catch (_) {
-                    // Keep the chapters present in the normal response if the
-                    // browser bridge is unavailable or the provider is offline.
+                    // Keep the chapters already returned by the direct API or page.
                 }
+            }
+            if (chapters.length <= 2 && ajaxError) {
+                throw new Error("3asq's full chapter list could not be loaded through its chapter endpoint.");
             }
             CHAPTER_CACHE.set(id, { at: Date.now(), chapters });
             if (CHAPTER_CACHE.size > 40) CHAPTER_CACHE.delete(CHAPTER_CACHE.keys().next().value);
