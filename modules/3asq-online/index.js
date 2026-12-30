@@ -6,6 +6,9 @@
     const MAX_RESPONSE_BYTES = 6_000_000;
     const CACHE_TTL_MS = 60_000;
     const PAGE_CACHE = new Map();
+    const PAGE_PENDING = new Map();
+    const CHAPTER_CACHE = new Map();
+    const CHAPTER_PENDING = new Map();
 
     function decodeHTML(value) {
         const named = {
@@ -102,34 +105,40 @@
         if (!resolved) throw new Error("Unsupported 3asq URL");
         const cached = PAGE_CACHE.get(resolved);
         if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.html;
+        if (PAGE_PENDING.has(resolved)) return PAGE_PENDING.get(resolved);
 
-        if (typeof globalThis.fetchv2 !== "function") {
-            throw new Error("The Synthetiq request bridge is unavailable");
-        }
-        const response = await globalThis.fetchv2(
-            resolved,
-            { Accept: "text/html,application/xhtml+xml" },
-            "GET",
-            null,
-            { followRedirects: true, maxBytesHint: MAX_RESPONSE_BYTES },
-        );
-        const status = Number(response?.status || 0);
-        if (!response || response.bodyDropped || response.ok === false ||
-            (status && (status < 200 || status >= 300))) {
-            throw new Error(`3asq request failed (${status || response?.error || "network error"})`);
-        }
-        if (response.finalUrl && !safeURL(response.finalUrl)) {
-            throw new Error("3asq redirected outside its allowed host");
-        }
-        if (Number(response.bodyBytes) > MAX_RESPONSE_BYTES) {
-            throw new Error("3asq response exceeded the module size limit");
-        }
-        const html = await response.text();
-        if (typeof html !== "string") throw new Error("3asq returned a non-text page");
-        if (html.length > MAX_RESPONSE_BYTES) throw new Error("3asq response exceeded the module size limit");
-        PAGE_CACHE.set(resolved, { at: Date.now(), html });
-        if (PAGE_CACHE.size > 24) PAGE_CACHE.delete(PAGE_CACHE.keys().next().value);
-        return html;
+        const request = (async () => {
+            if (typeof globalThis.fetchv2 !== "function") {
+                throw new Error("The Synthetiq request bridge is unavailable");
+            }
+            const response = await globalThis.fetchv2(
+                resolved,
+                { Accept: "text/html,application/xhtml+xml" },
+                "GET",
+                null,
+                { followRedirects: true, maxBytesHint: MAX_RESPONSE_BYTES },
+            );
+            const status = Number(response?.status || 0);
+            if (!response || response.bodyDropped || response.ok === false ||
+                (status && (status < 200 || status >= 300))) {
+                throw new Error(`3asq request failed (${status || response?.error || "network error"})`);
+            }
+            if (response.finalUrl && !safeURL(response.finalUrl)) {
+                throw new Error("3asq redirected outside its allowed host");
+            }
+            if (Number(response.bodyBytes) > MAX_RESPONSE_BYTES) {
+                throw new Error("3asq response exceeded the module size limit");
+            }
+            const body = typeof response.text === "function" ? await response.text() : response.body;
+            if (typeof body !== "string") throw new Error("3asq returned a non-text page");
+            if (body.length > MAX_RESPONSE_BYTES) throw new Error("3asq response exceeded the module size limit");
+            PAGE_CACHE.set(resolved, { at: Date.now(), html: body });
+            if (PAGE_CACHE.size > 24) PAGE_CACHE.delete(PAGE_CACHE.keys().next().value);
+            return body;
+        })();
+        PAGE_PENDING.set(resolved, request);
+        try { return await request; }
+        finally { PAGE_PENDING.delete(resolved); }
     }
 
     function searchURL(query, page, orderby) {
@@ -231,7 +240,7 @@
             const tag = full.match(/^<option\b[^>]*>/i)?.[0] || "";
             add(attribute(tag, "value"), full.replace(/^<option\b[^>]*>/i, "").replace(/<\/option\s*>$/i, ""));
         }
-        return chapters;
+        return chapters.sort((a, b) => b.number - a.number);
     }
 
     function parseChapterImages(html, pageURL) {
@@ -242,6 +251,202 @@
             if (url && !seen.has(url)) { seen.add(url); images.push(url); }
         }
         return images;
+    }
+
+    // The provider page can populate its chapter list and reader images after
+    // the initial HTTP document is delivered. pagev2 provides the hydrated DOM
+    // when the lightweight fetch bridge only sees the first/latest buttons.
+    function captureSeriesChapters(expectedSeriesID) {
+        const seriesID = String(expectedSeriesID || "").toLowerCase();
+        const expectedPath = `/manga/${seriesID}/`;
+        const currentPath = `${String(location.pathname || "").replace(/\/+$/, "")}/`;
+        if (location.hostname.toLowerCase() !== "3asq.online" || currentPath !== expectedPath) {
+            return { error: "3asq opened an unexpected manga page.", url: location.href, chapters: [] };
+        }
+        const byURL = new Map();
+        for (const node of Array.from(document.querySelectorAll("a[href]"))) {
+            let url;
+            try { url = new URL(node.getAttribute("href"), location.href); }
+            catch (_) { continue; }
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "3asq.online" ||
+                parts.length !== 3 || parts[0] !== "manga" || parts[1].toLowerCase() !== seriesID ||
+                !/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/i.test(parts[2])) continue;
+            url.hash = "";
+            const title = String(node.innerText || node.textContent || "").replace(/\s+/g, " ").trim() || parts[2];
+            const previous = byURL.get(url.href);
+            const generic = /^(?:الفصل الأول|الفصل الأحدث)$/i.test(previous?.title || "");
+            if (!previous || (generic && !/^(?:الفصل الأول|الفصل الأحدث)$/i.test(title))) {
+                const match = `${title} ${parts[2]}`.match(/(?:^|[^\d])(\d+(?:[.,]\d+)?)(?!\d)/);
+                byURL.set(url.href, {
+                    id: url.href,
+                    title,
+                    number: match ? Number(match[1].replace(",", ".")) : 0,
+                    href: url.href,
+                    url: url.href,
+                    language: "ar",
+                });
+            }
+        }
+        const chapters = [...byURL.values()].sort((a, b) => b.number - a.number);
+        return { url: location.href, chapters };
+    }
+
+    function captureReaderImages(expectedSeriesID, expectedChapterID) {
+        const seriesID = String(expectedSeriesID || "").toLowerCase();
+        const chapterID = String(expectedChapterID || "").toLowerCase();
+        const expectedPath = `/manga/${seriesID}/${chapterID}/`;
+        const currentPath = `${String(location.pathname || "").replace(/\/+$/, "")}/`;
+        if (location.hostname.toLowerCase() !== "3asq.online" || currentPath !== expectedPath) {
+            return { error: "3asq opened an unexpected chapter page.", url: location.href, images: [] };
+        }
+        const images = [];
+        const seen = new Set();
+        for (const node of Array.from(document.querySelectorAll(".reading-content img.wp-manga-chapter-img, img.wp-manga-chapter-img"))) {
+            const candidates = [
+                node.currentSrc,
+                node.getAttribute("data-src"),
+                node.getAttribute("data-lazy-src"),
+                node.getAttribute("data-original"),
+                node.getAttribute("src"),
+            ];
+            let url = null;
+            for (const candidate of candidates) {
+                if (!candidate) continue;
+                try {
+                    const parsed = new URL(String(candidate).trim(), location.href);
+                    if (parsed.protocol === "https:" && parsed.hostname.toLowerCase() === "3asq.online" &&
+                        /\/wp-content\/uploads\/WP-manga\/data\//i.test(parsed.pathname) &&
+                        /\.(?:jpe?g|png|webp)$/i.test(parsed.pathname)) {
+                        url = parsed.href;
+                        break;
+                    }
+                } catch (_) {}
+            }
+            if (!url || seen.has(url)) continue;
+            seen.add(url);
+            const idMatch = String(node.id || "").match(/image-(\d+)/i);
+            const altMatch = String(node.getAttribute("alt") || "").match(/page\s+(\d+)/i);
+            const order = Number(idMatch?.[1] || altMatch?.[1] || images.length);
+            images.push({ order, url });
+        }
+        images.sort((a, b) => a.order - b.order);
+        return { url: location.href, images: images.map((image) => image.url) };
+    }
+
+    async function pageSnapshot(rawURL, returnScript, waitForSelector, settleMilliseconds) {
+        if (typeof globalThis.pagev2 !== "function") {
+            throw new Error("3asq needs the Synthetiq page bridge for this page.");
+        }
+        const result = await globalThis.pagev2({
+            url: rawURL,
+            headers: {},
+            timeoutMilliseconds: 12_000,
+            settleMilliseconds,
+            includeHTML: false,
+            captureResponseBodies: false,
+            maxEntries: 4,
+            maxResponseCharacters: MAX_RESPONSE_BYTES,
+            ...(waitForSelector ? { waitForSelector } : {}),
+            returnScript,
+        });
+        let data = result?.evaluatedData;
+        if (typeof data === "string") {
+            try { data = JSON.parse(data); }
+            catch (_) { throw new Error("3asq returned invalid browser page data."); }
+        }
+        if (!data || typeof data !== "object") {
+            const reason = String(result?.error || result?.message || "no page data").slice(0, 140);
+            throw new Error(`3asq page did not finish loading (${reason}).`);
+        }
+        if (data.error) throw new Error(String(data.error).slice(0, 160));
+        const reported = safeURL(data.url);
+        const expected = new URL(rawURL);
+        if (!reported || new URL(reported).pathname.replace(/\/+$/, "") !== expected.pathname.replace(/\/+$/, "")) {
+            throw new Error("3asq returned data for a different page.");
+        }
+        return data;
+    }
+
+    function chaptersFromSnapshot(data, seriesID) {
+        const chapters = [];
+        const seen = new Set();
+        for (const raw of Array.isArray(data?.chapters) ? data.chapters : []) {
+            const href = chapterURL(raw?.href || raw?.url || raw?.id, seriesID);
+            if (!href || seen.has(href)) continue;
+            seen.add(href);
+            const slug = new URL(href).pathname.split("/").filter(Boolean)[2];
+            const title = plainText(raw?.title) || slug;
+            chapters.push({
+                id: href, title,
+                number: Number.isFinite(Number(raw?.number)) ? Number(raw.number) : chapterNumber(title, slug),
+                href, url: href, language: "ar",
+            });
+        }
+        return chapters.sort((a, b) => b.number - a.number);
+    }
+
+    async function chaptersFor(seriesID) {
+        const id = String(seriesID || "");
+        const href = seriesURL(id);
+        const cached = CHAPTER_CACHE.get(id);
+        if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.chapters.slice();
+        if (CHAPTER_PENDING.has(id)) return (await CHAPTER_PENDING.get(id)).slice();
+        const request = (async () => {
+            const html = await fetchPage(href);
+            let chapters = parseChapterCandidates(html, id, href);
+            // Madara exposes only the first/latest controls in some request
+            // paths; the page bridge sees the complete hydrated chapter list.
+            if (chapters.length <= 2 && typeof globalThis.pagev2 === "function") {
+                try {
+                    const data = await pageSnapshot(
+                        href,
+                        `(${captureSeriesChapters.toString()})(${JSON.stringify(id)})`,
+                        "#manga-chapters-holder .wp-manga-chapter a",
+                        250,
+                    );
+                    const hydrated = chaptersFromSnapshot(data, id);
+                    if (hydrated.length > chapters.length) chapters = hydrated;
+                } catch (_) {
+                    // Keep the chapters present in the normal response if the
+                    // browser bridge is unavailable or the provider is offline.
+                }
+            }
+            CHAPTER_CACHE.set(id, { at: Date.now(), chapters });
+            if (CHAPTER_CACHE.size > 40) CHAPTER_CACHE.delete(CHAPTER_CACHE.keys().next().value);
+            return chapters;
+        })();
+        CHAPTER_PENDING.set(id, request);
+        try { return (await request).slice(); }
+        finally { CHAPTER_PENDING.delete(id); }
+    }
+
+    function safePageImage(raw, pageURL) {
+        const url = safeURL(raw, pageURL);
+        if (!url) return "";
+        const parsed = new URL(url);
+        return /\/wp-content\/uploads\/WP-manga\/data\//i.test(parsed.pathname) &&
+            /\.(?:jpe?g|png|webp)$/i.test(parsed.pathname) ? url : "";
+    }
+
+    async function readerImages(chapterHref) {
+        const parts = new URL(chapterHref).pathname.split("/").filter(Boolean);
+        const seriesID = parts[1];
+        const chapterID = parts[2];
+        let images = parseChapterImages(await fetchPage(chapterHref), chapterHref);
+        if (!images.length && typeof globalThis.pagev2 === "function") {
+            const data = await pageSnapshot(
+                chapterHref,
+                `(${captureReaderImages.toString()})(${JSON.stringify(seriesID)},${JSON.stringify(chapterID)})`,
+                "img.wp-manga-chapter-img",
+                350,
+            );
+            images = (Array.isArray(data.images) ? data.images : [])
+                .map((raw) => safePageImage(raw, chapterHref)).filter(Boolean);
+        }
+        if (!images.length) throw new Error("3asq did not return any manga panels for this chapter.");
+        const referer = chapterHref;
+        return images.map((url) => ({ url, headers: { Referer: referer } }));
     }
 
     function pageNumber(value) {
@@ -272,25 +477,23 @@
                 metaContent(html, "property", "og:description");
             const cover = safeURL(metaContent(html, "property", "og:image") ||
                 metaContent(html, "name", "twitter:image"), href);
-            const chapters = parseChapterCandidates(html, String(id), href);
+            const chapters = await chaptersFor(String(id));
             return {
                 id: String(id), title, url: href, href,
                 description: description || "",
                 ...(cover ? { image: cover, cover } : {}),
+                chapterCount: chapters.length,
                 ...(chapters.length ? { latestChapter: chapters[0].title } : {}),
                 language: "ar",
             };
         },
         async extractChapters(id) {
-            const href = seriesURL(id);
-            const html = await fetchPage(href);
-            return parseChapterCandidates(html, String(id), href);
+            return chaptersFor(String(id));
         },
         async extractImages(id) {
             const href = chapterURL(String(id || ""));
             if (!href) throw new Error("Unknown chapter identifier");
-            const html = await fetchPage(href);
-            return parseChapterImages(html, href);
+            return readerImages(href);
         },
         async discoveryHome() {
             const [latest, popular] = await Promise.all([
