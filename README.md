@@ -11,9 +11,11 @@ The first entry is a **Books Reader Diagnostic** with two original synthetic pag
 
 The **3asq.online Arabic Manga** beta module uses the `pageImages` contract for search, title details, chapter selection and hosted page-image URLs. Its content classification remains `unknown` because the provider catalogue can vary.
 
+The **Kawaii Manga Arabic** beta module uses the provider's catalog API for search, discovery, title details and chapters. It opens the provider's reader through the Books page bridge to retrieve the current chapter image URLs, which are signed and refreshed by the site.
+
 New authorized sources use the loose-file Books contract (manifest, JavaScript entry, PNG icon and matching SHA-256 descriptors). No module ZIPs or credentials belong in the catalogue. Review source permissions before listing third-party integrations.
 
-Run `node --test tests/catalogue.test.mjs` to validate the catalogue, diagnostic module and mocked 3asq provider flow offline. No CI or paid build is required.
+Run `node --test tests/*.test.mjs` to validate the catalogue, diagnostic module and mocked provider flows offline. No CI or paid build is required.
 
 Reference: [official repository format](https://github.com/Synthetiq-HQ/synthetiq-manga-sources/blob/main/docs/FORMAT.md).
 

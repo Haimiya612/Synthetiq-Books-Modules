@@ -1,0 +1,49 @@
+{
+  "id": "kawaii-manga-org-v1",
+  "familyID": "kawaii-manga-org",
+  "name": "Kawaii Manga Arabic",
+  "version": "1.0.0-beta.1",
+  "language": "ar",
+  "contentType": "pageImages",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "legacyIDs": [],
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "discovery",
+    "interactivePage"
+  ],
+  "baseURL": "https://kawaiimanga.org",
+  "universalLink": "https://kawaiimanga.org/",
+  "entry": {
+    "path": "modules/kawaii-manga/index.js",
+    "sha256": "81a5d945d564f43dddf12b40297fc176c42c3fcb3d8de8ed6c18cae0146293f5"
+  },
+  "icon": {
+    "path": "modules/kawaii-manga/icon.png",
+    "sha256": "86724d68af3df3bb0317e00dba0e62027f35bd6116cc3b54a3d38f64e35c2d3f"
+  },
+  "allowedHosts": [
+    "kawaiimanga.org",
+    "manga-api.kawaii-anime.com",
+    "manga-cdn.kawaii-anime.com"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 25000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4000000,
+    "maxScriptBytes": 65536,
+    "cacheTTLSeconds": 30
+  },
+  "attribution": {
+    "author": "Haimiya612",
+    "website": "https://kawaiimanga.org/",
+    "authorizationURL": "https://kawaiimanga.org/"
+  }
+}

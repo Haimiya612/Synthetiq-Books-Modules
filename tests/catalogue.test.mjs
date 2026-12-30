@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { validate } from '../scripts/validate.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,2);});
+test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,3);});
 const ctx=vm.createContext({});
 new vm.Script(await readFile(new URL('../modules/reader-diagnostic/index.js',import.meta.url),'utf8')).runInContext(ctx);
 const a=ctx.SynthetiqModule;
