@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { validate } from '../scripts/validate.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,4);});
+test('catalogue schema, identity, asset integrity and handlers',async()=>{assert.equal((await validate(root)).modules.length,5);});
 const ctx=vm.createContext({});
 new vm.Script(await readFile(new URL('../modules/reader-diagnostic/index.js',import.meta.url),'utf8')).runInContext(ctx);
 const a=ctx.SynthetiqModule;
@@ -98,6 +98,7 @@ const fetchv2=async(url,headers,method,body,options)=>{
  let html;
  if(parsed.pathname==='/'&&parsed.searchParams.get('post_type')==='wp-manga')html=searchHTML;
  else if(parsed.pathname==='/manga/moon-harbor/')html=detailsHTML;
+ else if(parsed.pathname==='/manga/moon-harbor/ajax/chapters/')html=detailsHTML;
  else if(parsed.pathname==='/manga/moon-harbor/2/')html=chapterHTML;
  else throw new Error('Unexpected mocked request: '+parsed.href);
  return {ok:true,status:200,finalUrl:parsed.href,text:async()=>html};
@@ -105,7 +106,9 @@ const fetchv2=async(url,headers,method,body,options)=>{
 const mangaContext=vm.createContext({URL,URLSearchParams,fetchv2});
 new vm.Script(await readFile(new URL('../modules/3asq-online/index.js',import.meta.url),'utf8')).runInContext(mangaContext);
 const manga=mangaContext.SynthetiqModule;
+const mangaManifest=JSON.parse(await readFile(new URL('../modules/3asq-online/manifest.json',import.meta.url),'utf8'));
 test('3asq search, discovery, details, chapters and page image URLs',async()=>{
+ assert.equal(mangaManifest.limits.maxResponseBytes,16_777_216);
  const results=await manga.searchResults('Moon Harbor',1);
  assert.equal(results.items.length,1);
  assert.equal(results.items[0].id,'moon-harbor');
@@ -114,7 +117,7 @@ test('3asq search, discovery, details, chapters and page image URLs',async()=>{
  assert.equal(results.hasMore,true);
  assert.equal(bridgeCalls[0].parsed.searchParams.get('s'),'Moon Harbor');
  assert.equal(bridgeCalls[0].method,'GET');
- assert.equal(bridgeCalls[0].options.maxBytesHint,6000000);
+ assert.ok(bridgeCalls.every(call=>call.options.maxBytesHint===16_777_216));
  await manga.searchResults('__feed:latest',1);
  assert.equal(bridgeCalls.at(-1).parsed.searchParams.get('m_orderby'),'latest');
  await manga.searchResults('__feed:popular',1);

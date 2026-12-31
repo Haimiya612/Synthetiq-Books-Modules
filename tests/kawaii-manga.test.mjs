@@ -85,7 +85,7 @@ function load() {
 
 test('Kawaii module assets and manifest pass repository validation', async () => {
   const result = await validate(root);
-  assert.equal(result.modules.length, 4);
+  assert.equal(result.modules.length, 5);
   assert.ok(result.modules.some((entry) => entry.id === 'kawaii-manga-org-v1'));
 });
 
@@ -122,7 +122,7 @@ test('chapter images come through pagev2, are validated and sorted', async () =>
   const { api, pageTasks } = load();
   const chapters = await api.extractChapters('housekeeping');
   const images = await api.extractImages(chapters[0].id);
-  assert.deepEqual(Array.from(images), [
+  assert.deepEqual(JSON.parse(JSON.stringify(Array.from(images))), [
     {
       url: `${cdn}/manga/housekeeping/chapters/1/001.webp?expires=fixture`,
       headers: { Referer: `${site}/reader/housekeeping/1` },

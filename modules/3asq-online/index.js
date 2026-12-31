@@ -3,7 +3,7 @@
 
 (() => {
     const BASE_URL = "https://3asq.online";
-    const MAX_RESPONSE_BYTES = 6_000_000;
+    const MAX_RESPONSE_BYTES = 16_777_216;
     const CACHE_TTL_MS = 60_000;
     const PAGE_CACHE = new Map();
     const PAGE_PENDING = new Map();

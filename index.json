@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T15:50:03Z",
+  "generatedAt": "2026-12-31T08:43:31Z",
   "repository": {
     "id": "haimiya612.books",
     "name": "Synthetiq Books Modules",
@@ -32,7 +32,7 @@
       "id": "3asq-online-v1",
       "familyID": "3asq-online",
       "name": "3asq.online Arabic Manga",
-      "version": "1.0.0-beta.5",
+      "version": "1.0.0-beta.6",
       "language": "ar",
       "contentType": "pageImages",
       "contentRating": "unknown",
@@ -40,7 +40,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/3asq-online/manifest.json",
-        "sha256": "8990a950821d9c2d4c47aa4332908feb9fd4d79c2681da66bf5e5a87a210085d"
+        "sha256": "87a2257ab512f5c4ff0a92d35c1065117b9cc41eb20ff68a1bb2d33b6fc9789d"
       },
       "icon": {
         "path": "modules/3asq-online/icon.png",
